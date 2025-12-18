@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Timer | Smart Study Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+                <h1>Focus<span class="accent">Timer</span></h1>
+            </div>
+            <div class="date-display">
+                <span id="current-date"></span>
+                <span id="current-time" class="time"></span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Timer Section -->
+            <section class="timer-section">
+                <div class="timer-container">
+                    <div class="timer-display">
+                        <div class="timer-circle">
+                            <svg class="progress-ring" width="320" height="320">
+                                <circle class="progress-ring-bg" cx="160" cy="160" r="150"></circle>
+                                <circle class="progress-ring-fill" cx="160" cy="160" r="150"></circle>
+                            </svg>
+                            <div class="timer-text">
+                                <div id="timer-display">25:00</div>
+                                <div class="timer-status" id="timer-status">Ready to Focus</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timer-controls">
+                        <button id="start-btn" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Start
+                        </button>
+                        <button id="pause-btn" class="btn btn-secondary" disabled>
+                            <i class="fas fa-pause"></i> Pause
+                        </button>
+                        <button id="reset-btn" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                        <button id="skip-btn" class="btn btn-secondary">
+                            <i class="fas fa-forward"></i> Skip
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mode Selection -->
+                <div class="mode-selection">
+                    <div class="mode-header">
+                        <h2><i class="fas fa-cogs"></i> Focus Modes</h2>
+                        <div class="session-counter">
+                            <i class="fas fa-history"></i>
+                            <span>Today: <span id="today-sessions">0</span> sessions</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mode-cards">
+                        <div class="mode-card active" data-mode="pomodoro">
+                            <div class="mode-icon">
+                                <i class="fas fa-tomato"></i>
+                            </div>
+                            <h3>Pomodoro</h3>
+                            <p class="mode-time">25:00 / 5:00</p>
+                            <p class="mode-desc">25 min focus, 5 min break</p>
+                            <div class="mode-stats">
+                                <span class="stat">Today: <span class="stat-value" id="pomodoro-today">0</span></span>
+                                <span class="stat">Total: <span class="stat-value" id="pomodoro-total">0</span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="mode-card" data-mode="deep">
+                            <div class="mode-icon">
+                                <i class="fas fa-mountain"></i>
+                            </div>
+                            <h3>Deep Focus</h3>
+                            <p class="mode-time">50:00 / 10:00</p>
+                            <p class="mode-desc">50 min focus, 10 min break</p>
+                            <div class="mode-stats">
+                                <span class="stat">Today: <span class="stat-value" id="deep-today">0</span></span>
+                                <span class="stat">Total: <span class="stat-value" id="deep-total">0</span></span>
+                            </div>
+                        </div>
+                        
+                        <div class="mode-card" data-mode="custom">
+                            <div class="mode-icon">
+                                <i class="fas fa-sliders-h"></i>
+                            </div>
+                            <h3>Custom</h3>
+                            <div class="custom-inputs">
+                                <div class="input-group">
+                                    <label for="focus-time">Focus (min)</label>
+                                    <input type="number" id="focus-time" min="5" max="120" value="30">
+                                </div>
+                                <div class="input-group">
+                                    <label for="break-time">Break (min)</label>
+                                    <input type="number" id="break-time" min="1" max="30" value="5">
+                                </div>
+                            </div>
+                            <div class="mode-stats">
+                                <span class="stat">Today: <span class="stat-value" id="custom-today">0</span></span>
+                                <span class="stat">Total: <span class="stat-value" id="custom-total">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats & History Section -->
+            <section class="stats-section">
+                <div class="stats-grid">
+                    <!-- Today's Stats -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <h3><i class="fas fa-calendar-day"></i> Today's Progress</h3>
+                            <button id="clear-today" class="btn-icon" title="Clear today's data">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div class="stats-content">
+                            <div class="stat-item">
+                                <div class="stat-label">Focus Time</div>
+                                <div class="stat-value" id="today-focus">0h 0m</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Sessions</div>
+                                <div class="stat-value" id="today-sessions-count">0</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Productivity</div>
+                                <div class="stat-value" id="today-productivity">0%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="today-progress"></div>
+                            </div>
+                            <div class="progress-text">
+                                <span>Daily Goal: <span id="today-goal">2h</span></span>
+                                <span id="today-percentage">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Stats -->
+                    <div class="stats-card">
+                        <div class="stats-header">
+                            <h3><i class="fas fa-chart-line"></i> This Week</h3>
+                            <div class="week-nav">
+                                <button id="prev-week" class="btn-icon"><i class="fas fa-chevron-left"></i></button>
+                                <span id="week-range">Week 1</span>
+                                <button id="next-week" class="btn-icon"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="stats-content">
+                            <div class="week-chart" id="week-chart">
+                                <!-- Chart bars will be generated by JS -->
+                            </div>
+                            <div class="week-summary">
+                                <div class="summary-item">
+                                    <div class="summary-label">Total Focus</div>
+                                    <div class="summary-value" id="week-total">0h</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Avg. Daily</div>
+                                    <div class="summary-value" id="week-average">0m</div>
+                                </div>
+                                <div class="summary-item">
+                                    <div class="summary-label">Best Day</div>
+                                    <div class="summary-value" id="week-best">0m</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Sessions -->
+                    <div class="stats-card history-card">
+                        <div class="stats-header">
+                            <h3><i class="fas fa-history"></i> Recent Sessions</h3>
+                            <button id="clear-history" class="btn-icon" title="Clear all history">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                        <div class="stats-content">
+                            <div class="history-list" id="history-list">
+                                <!-- History items will be generated by JS -->
+                                <div class="empty-history">
+                                    <i class="fas fa-clock"></i>
+                                    <p>No sessions yet. Start focusing!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Panel -->
+            <section class="settings-section">
+                <div class="settings-card">
+                    <h3><i class="fas fa-cog"></i> Settings</h3>
+                    <div class="settings-grid">
+                        <div class="setting">
+                            <label for="auto-start-break">
+                                <input type="checkbox" id="auto-start-break" checked>
+                                <span>Auto-start breaks</span>
+                            </label>
+                            <p class="setting-desc">Automatically start break timer after focus session</p>
+                        </div>
+                        <div class="setting">
+                            <label for="auto-start-focus">
+                                <input type="checkbox" id="auto-start-focus" checked>
+                                <span>Auto-start focus</span>
+                            </label>
+                            <p class="setting-desc">Automatically start next focus session after break</p>
+                        </div>
+                        <div class="setting">
+                            <label for="sound-notifications">
+                                <input type="checkbox" id="sound-notifications" checked>
+                                <span>Sound notifications</span>
+                            </label>
+                            <p class="setting-desc">Play sound when timer completes</p>
+                        </div>
+                        <div class="setting">
+                            <label for="desktop-notifications">
+                                <input type="checkbox" id="desktop-notifications">
+                                <span>Desktop notifications</span>
+                            </label>
+                            <p class="setting-desc">Show browser notifications (requires permission)</p>
+                        </div>
+                        <div class="setting">
+                            <label for="daily-goal">
+                                <span>Daily Goal (hours)</span>
+                                <input type="number" id="daily-goal" min="0.5" max="12" step="0.5" value="2">
+                            </label>
+                            <p class="setting-desc">Set your daily focus time target</p>
+                        </div>
+                        <div class="setting">
+                            <label for="sound-select">
+                                <span>Notification Sound</span>
+                                <select id="sound-select">
+                                    <option value="bell">Bell</option>
+                                    <option value="chime">Chime</option>
+                                    <option value="ding">Ding</option>
+                                    <option value="beep">Beep</option>
+                                </select>
+                            </label>
+                            <button id="test-sound" class="btn-small">Test Sound</button>
+                        </div>
+                    </div>
+                    <div class="settings-footer">
+                        <button id="export-data" class="btn-secondary">
+                            <i class="fas fa-download"></i> Export Data
+                        </button>
+                        <button id="import-data" class="btn-secondary">
+                            <i class="fas fa-upload"></i> Import Data
+                        </button>
+                        <button id="reset-data" class="btn-danger">
+                            <i class="fas fa-trash"></i> Reset All Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Focus Timer v1.0 • Built with vanilla HTML, CSS & JavaScript</p>
+            <p class="footer-links">
+                <span id="timer-state">Timer is idle</span>
+                • 
+                <span id="storage-status">Data saved locally</span>
+                • 
+                <button id="theme-toggle" class="btn-link">
+                    <i class="fas fa-moon"></i> Dark Mode
+                </button>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Notification Sound Elements -->
+    <audio id="sound-bell" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-bell-notification-933.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-chime" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-ding" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-beep" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-retro-game-emergency-alarm-1000.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Import Data Modal -->
+    <div id="import-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Import Data</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Paste your exported data here:</p>
+                <textarea id="import-data-text" placeholder='Paste JSON data here...'></textarea>
+                <div class="modal-actions">
+                    <button id="confirm-import" class="btn-primary">Import</button>
+                    <button class="btn-secondary modal-close">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
